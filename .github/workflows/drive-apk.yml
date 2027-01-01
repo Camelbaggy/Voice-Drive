@@ -1,0 +1,48 @@
+name: Voice Drive APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build_setup
+      - name: Configure the test build
+        id: config
+        env:
+          GOOGLE_JSON: ${{ secrets.DRIVE_GOOGLE_SERVICES_JSON }}
+          DEBUG_KEY: ${{ secrets.DRIVE_DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          if [[ -n "$DEBUG_KEY" ]]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$DEBUG_KEY" | base64 --decode > "$HOME/.android/debug.keystore"
+          else
+            echo "::warning::Temporary signature. Set DRIVE_DEBUG_KEYSTORE_BASE64 before installing updates."
+          fi
+          if [[ -n "$GOOGLE_JSON" ]]; then
+            printf '%s' "$GOOGLE_JSON" > app/src/play/google-services.json
+            echo "variant=Play" >> "$GITHUB_OUTPUT"
+          else
+            echo "variant=Foss" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build APK
+        run: ./gradlew -Pvoice.driveTest=true :app:assemble${{ steps.config.outputs.variant }}Debug
+      - name: Publish APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Voice-Drive-${{ steps.config.outputs.variant }}-${{ github.run_number }}
+          path: app/build/outputs/apk/*/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
