@@ -93,6 +93,9 @@ android {
       isShrinkResources = true
     }
     getByName("debug") {
+      if (providers.gradleProperty("voice.driveTest").orNull == "true") {
+        applicationIdSuffix = ".drive"
+      }
       isMinifyEnabled = false
     }
     all {
