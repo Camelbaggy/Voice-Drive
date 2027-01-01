@@ -207,10 +207,13 @@ dependencies {
   implementation(projects.features.widget)
   implementation(projects.core.audiobookshelf.api)
   implementation(projects.core.audiobookshelf.impl)
+  implementation(projects.core.googledrive.api)
+  implementation(projects.core.googledrive.impl)
   implementation(projects.core.foldersync)
   implementation(projects.core.freebooks)
   implementation(projects.features.freeBooks)
   implementation(projects.features.audiobookshelf)
+  implementation(projects.features.googledrive)
 
   implementation(libs.appCompat)
   implementation(libs.lifecycle.compose)
